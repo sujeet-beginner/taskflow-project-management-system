@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,9 +12,7 @@
 
     <h2>Your Profile</h2>
 
-
     <p><a href="{% url 'edit_profile' %}">Edit Profile</a></p>
-    
 
     <p>Username: {{ request.user.username }}</p>
     <p>Email: {{ request.user.email }}</p>
@@ -21,6 +20,35 @@
     <p>Last Name: {{ request.user.last_name }}</p>
     <p>Job Title: {{ request.user.job_title }}</p>
     <p>Bio: {{ request.user.bio }}</p>
+
+    <hr>
+
+    <h2>My Projects</h2>
+
+    <p>
+        <a href="{% url 'create_project' %}">Create New Project</a>
+    </p>
+
+    {% if projects %}
+
+        {% for project in projects %}
+
+            <h3>{{ project.title }}</h3>
+
+            <p>Description: {{ project.description }}</p>
+            <p>Status: {{ project.get_status_display }}</p>
+            <p>Start Date: {{ project.start_date|default:"Not set" }}</p>
+            <p>Due Date: {{ project.due_date|default:"Not set" }}</p>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't created any projects yet.</p>
+
+    {% endif %}
 
     <form method="POST" action="{% url 'logout' %}">
         {% csrf_token %}

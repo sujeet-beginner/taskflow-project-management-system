@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .forms import CustomUserCreationForm, UserProfileForm
+from projects.models import Project
 
 
 def register(request):
@@ -19,7 +20,13 @@ def register(request):
 
 @login_required
 def dashboard(request):
-    return render(request, "accounts/dashboard.html")
+    projects = Project.objects.filter(owner=request.user)
+
+    return render(
+        request,
+        "accounts/dashboard.html",
+        {"projects": projects}
+    )
 
 
 @login_required
