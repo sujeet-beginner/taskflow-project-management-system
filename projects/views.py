@@ -63,3 +63,22 @@ def edit_project(request, project_id):
             "project": project
         }
     )
+
+@login_required
+def delete_project(request, project_id):
+
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        owner=request.user
+    )
+
+    if request.method == "POST":
+        project.delete()
+        return redirect("dashboard")
+
+    return render(
+        request,
+        "projects/delete_project.html",
+        {"project": project}
+    )
