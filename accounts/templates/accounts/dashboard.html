@@ -33,7 +33,11 @@
 
         {% for project in projects %}
 
-            <h3>{{ project.title }}</h3>
+            <h3>
+    <a href="{% url 'project_detail' project.id %}">
+        {{ project.title }}
+    </a>
+</h3>
 
             <p>Description: {{ project.description }}</p>
             <p>Status: {{ project.get_status_display }}</p>
