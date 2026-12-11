@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Task | TaskFlow</title>
+</head>
+<body>
+
+    <h1>Create New Task</h1>
+
+    <h2>Project: {{ project.title }}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Create Task</button>
+    </form>
+
+    <p>
+        <a href="{% url 'project_detail' project.id %}">
+            Back to Project
+        </a>
+    </p>
+
+</body>
+</html>
