@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,95 +31,98 @@
     </p>
 
     <p><strong>Created:</strong> {{ project.created_at }}</p>
-
     <p><strong>Last Updated:</strong> {{ project.updated_at }}</p>
 
-<h2>Team Members</h2>
+    <h2>Team Members</h2>
 
-{% if project.members.all %}
+    {% if project.members.all %}
+        {% for member in project.members.all %}
+            <p>{{ member.username }}</p>
+        {% endfor %}
+    {% else %}
+        <p>No team members have been added yet.</p>
+    {% endif %}
 
-    {% for member in project.members.all %}
-        <p>{{ member.username }}</p>
-    {% endfor %}
+    <hr>
 
-{% else %}
+    <h2>Tasks</h2>
 
-    <p>No team members have been added yet.</p>
+    <p>
+        <a href="{% url 'create_task' project.id %}">
+            Create New Task
+        </a>
+    </p>
 
-{% endif %}
+    {% if project.tasks.all %}
 
-<hr>
+        {% for task in project.tasks.all %}
 
-<h2>Tasks</h2>
+            <h3>{{ task.title }}</h3>
 
-<p>
-    <a href="{% url 'create_task' project.id %}">
-        Create New Task
-    </a>
-</p>
+            {% if request.user == project.owner %}
 
-{% if project.tasks.all %}
+                <p>
+                    <a href="{% url 'edit_task' task.id %}">
+                        Edit Task
+                    </a>
+                </p>
 
-    {% for task in project.tasks.all %}
+                <p>
+                    <a href="{% url 'delete_task' task.id %}">
+                        Delete Task
+                    </a>
+                </p>
 
-        <h3>{{ task.title }}</h3>
-                {% if request.user == project.owner %}
+            {% elif task.assigned_to == request.user %}
 
-            <p>
-                <a href="{% url 'edit_task' task.id %}">
-                    Edit Task
-                </a>
-            </p>
+                <p>
+                    <a href="{% url 'edit_task' task.id %}">
+                        Edit Task
+                    </a>
+                </p>
 
-            <p>
-                <a href="{% url 'delete_task' task.id %}">
-                    Delete Task
-                </a>
-            </p>
-
-        {% endif %}
-
-        <p>
-            <strong>Description:</strong>
-            {{ task.description|default:"No description provided." }}
-        </p>
-
-        <p>
-            <strong>Priority:</strong>
-            {{ task.get_priority_display }}
-        </p>
-
-        <p>
-            <strong>Status:</strong>
-            {{ task.get_status_display }}
-        </p>
-
-        <p>
-            <strong>Assigned To:</strong>
-            {% if task.assigned_to %}
-                {{ task.assigned_to.username }}
-            {% else %}
-                Not assigned
             {% endif %}
-        </p>
 
-        <p>
-            <strong>Due Date:</strong>
-            {{ task.due_date|default:"Not set" }}
-        </p>
+            <p>
+                <strong>Description:</strong>
+                {{ task.description|default:"No description provided." }}
+            </p>
 
-        <hr>
+            <p>
+                <strong>Priority:</strong>
+                {{ task.get_priority_display }}
+            </p>
 
-    {% endfor %}
+            <p>
+                <strong>Status:</strong>
+                {{ task.get_status_display }}
+            </p>
 
-{% else %}
+            <p>
+                <strong>Assigned To:</strong>
+                {% if task.assigned_to %}
+                    {{ task.assigned_to.username }}
+                {% else %}
+                    Not assigned
+                {% endif %}
+            </p>
 
-    <p>No tasks have been created for this project yet.</p>
+            <p>
+                <strong>Due Date:</strong>
+                {{ task.due_date|default:"Not set" }}
+            </p>
 
-{% endif %}
+            <hr>
 
+        {% endfor %}
 
-       {% if request.user == project.owner %}
+    {% else %}
+
+        <p>No tasks have been created for this project yet.</p>
+
+    {% endif %}
+
+    {% if request.user == project.owner %}
 
         <p>
             <a href="{% url 'edit_project' project.id %}">
@@ -141,7 +145,9 @@
     {% endif %}
 
     <p>
-        <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
     </p>
 
 </body>

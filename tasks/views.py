@@ -41,21 +41,27 @@ def create_task(request, project_id):
     )
 
 
+
 @login_required
 def edit_task(request, task_id):
 
     task = get_object_or_404(
-        Task,
-        id=task_id,
-        project__owner=request.user
+        Task.objects.filter(
+            models.Q(project__owner=request.user) |
+            models.Q(
+                assigned_to=request.user,
+                project__members=request.user
+            )
+        ).distinct(),
+        id=task_id
     )
 
     if request.method == "POST":
         form = TaskForm(
-                request.POST,
-                instance=task,
-                project=task.project
-            )
+            request.POST,
+            instance=task,
+            project=task.project
+        )
 
         if form.is_valid():
             form.save()
@@ -69,7 +75,7 @@ def edit_task(request, task_id):
         form = TaskForm(
             instance=task,
             project=task.project
-           )
+        )
 
     return render(
         request,
@@ -79,6 +85,7 @@ def edit_task(request, task_id):
             "task": task
         }
     )
+
 
 
 
