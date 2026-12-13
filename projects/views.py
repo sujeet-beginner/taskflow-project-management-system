@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .forms import ProjectForm
+from .forms import ProjectForm, ProjectMembersForm
 from .models import Project
+from django.db import models
 
 
 @login_required
@@ -25,10 +26,12 @@ def create_project(request):
 @login_required
 def project_detail(request, project_id):
     project = get_object_or_404(
-        Project,
-        id=project_id,
-        owner=request.user
-    )
+    Project.objects.filter(
+        models.Q(owner=request.user) |
+        models.Q(members=request.user)
+    ).distinct(),
+    id=project_id
+)
 
     return render(
         request,
@@ -81,4 +84,37 @@ def delete_project(request, project_id):
         request,
         "projects/delete_project.html",
         {"project": project}
+    )
+
+
+@login_required
+def manage_project_members(request, project_id):
+
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        owner=request.user
+    )
+
+    if request.method == "POST":
+        form = ProjectMembersForm(request.POST, instance=project)
+
+        if form.is_valid():
+            form.save()
+
+            return redirect(
+                "project_detail",
+                project_id=project.id
+            )
+
+    else:
+        form = ProjectMembersForm(instance=project)
+
+    return render(
+        request,
+        "projects/manage_project_members.html",
+        {
+            "form": form,
+            "project": project
+        }
     )

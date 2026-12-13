@@ -29,15 +29,15 @@
         <a href="{% url 'create_project' %}">Create New Project</a>
     </p>
 
-    {% if projects %}
+    {% if my_projects %}
 
-        {% for project in projects %}
+        {% for project in my_projects %}
 
             <h3>
-    <a href="{% url 'project_detail' project.id %}">
-        {{ project.title }}
-    </a>
-</h3>
+                <a href="{% url 'project_detail' project.id %}">
+                    {{ project.title }}
+                </a>
+            </h3>
 
             <p>Description: {{ project.description }}</p>
             <p>Status: {{ project.get_status_display }}</p>
@@ -51,6 +51,35 @@
     {% else %}
 
         <p>You haven't created any projects yet.</p>
+
+    {% endif %}
+
+    <hr>
+
+    <h2>Joined Projects</h2>
+
+    {% if joined_projects %}
+
+        {% for project in joined_projects %}
+
+            <h3>
+                <a href="{% url 'project_detail' project.id %}">
+                    {{ project.title }}
+                </a>
+            </h3>
+
+            <p>Description: {{ project.description }}</p>
+            <p>Owner: {{ project.owner.username }}</p>
+            <p>Status: {{ project.get_status_display }}</p>
+            <p>Due Date: {{ project.due_date|default:"Not set" }}</p>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't joined any projects yet.</p>
 
     {% endif %}
 

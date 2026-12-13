@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.db import models
 from projects.models import Project
 from .models import Task
 from .forms import TaskForm
@@ -10,13 +11,15 @@ from .forms import TaskForm
 def create_task(request, project_id):
 
     project = get_object_or_404(
-        Project,
-        id=project_id,
-        owner=request.user
+        Project.objects.filter(
+            models.Q(owner=request.user) |
+            models.Q(members=request.user)
+        ).distinct(),
+     id=project_id
     )
 
     if request.method == "POST":
-        form = TaskForm(request.POST)
+        form = TaskForm(request.POST, project=project)
 
         if form.is_valid():
             task = form.save(commit=False)
@@ -26,7 +29,7 @@ def create_task(request, project_id):
             return redirect("project_detail", project_id=project.id)
 
     else:
-        form = TaskForm()
+        form = TaskForm(project=project)
 
     return render(
         request,
@@ -48,7 +51,11 @@ def edit_task(request, task_id):
     )
 
     if request.method == "POST":
-        form = TaskForm(request.POST, instance=task)
+        form = TaskForm(
+                request.POST,
+                instance=task,
+                project=task.project
+            )
 
         if form.is_valid():
             form.save()
@@ -59,7 +66,10 @@ def edit_task(request, task_id):
             )
 
     else:
-        form = TaskForm(instance=task)
+        form = TaskForm(
+            instance=task,
+            project=task.project
+           )
 
     return render(
         request,

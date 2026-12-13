@@ -13,3 +13,13 @@ class ProjectForm(forms.ModelForm):
             "start_date",
             "due_date",
         )
+
+class ProjectMembersForm(forms.ModelForm):
+
+    class Meta:
+        model = Project
+        fields = ("members",)
+
+        widgets = {
+             "members": forms.CheckboxSelectMultiple(),
+        }

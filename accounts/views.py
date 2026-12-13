@@ -20,12 +20,24 @@ def register(request):
 
 @login_required
 def dashboard(request):
-    projects = Project.objects.filter(owner=request.user)
+
+    my_projects = Project.objects.filter(
+        owner=request.user
+    )
+
+    joined_projects = Project.objects.filter(
+        members=request.user
+    ).exclude(
+        owner=request.user
+    )
 
     return render(
         request,
         "accounts/dashboard.html",
-        {"projects": projects}
+        {
+            "my_projects": my_projects,
+            "joined_projects": joined_projects,
+        }
     )
 
 

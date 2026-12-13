@@ -18,6 +18,12 @@ class Project(models.Model):
         related_name="projects"
     )
 
+    members = models.ManyToManyField(
+         settings.AUTH_USER_MODEL,
+         related_name="joined_projects",
+         blank=True
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,

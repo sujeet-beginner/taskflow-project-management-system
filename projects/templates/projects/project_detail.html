@@ -33,6 +33,19 @@
 
     <p><strong>Last Updated:</strong> {{ project.updated_at }}</p>
 
+<h2>Team Members</h2>
+
+{% if project.members.all %}
+
+    {% for member in project.members.all %}
+        <p>{{ member.username }}</p>
+    {% endfor %}
+
+{% else %}
+
+    <p>No team members have been added yet.</p>
+
+{% endif %}
 
 <hr>
 
@@ -49,17 +62,21 @@
     {% for task in project.tasks.all %}
 
         <h3>{{ task.title }}</h3>
-        <p>
-    <a href="{% url 'edit_task' task.id %}">
-        Edit Task
-    </a>
-</p>
+                {% if request.user == project.owner %}
 
-<p>
-    <a href="{% url 'delete_task' task.id %}">
-        Delete Task
-    </a>
-</p>
+            <p>
+                <a href="{% url 'edit_task' task.id %}">
+                    Edit Task
+                </a>
+            </p>
+
+            <p>
+                <a href="{% url 'delete_task' task.id %}">
+                    Delete Task
+                </a>
+            </p>
+
+        {% endif %}
 
         <p>
             <strong>Description:</strong>
@@ -101,17 +118,27 @@
 {% endif %}
 
 
-    <p>
-    <a href="{% url 'edit_project' project.id %}">
-        Edit Project
-    </a>
-    </p>
+       {% if request.user == project.owner %}
 
-    <p>
-    <a href="{% url 'delete_project' project.id %}">
-        Delete Project
-    </a>
-    </p>
+        <p>
+            <a href="{% url 'edit_project' project.id %}">
+                Edit Project
+            </a>
+        </p>
+
+        <p>
+            <a href="{% url 'manage_project_members' project.id %}">
+                Manage Members
+            </a>
+        </p>
+
+        <p>
+            <a href="{% url 'delete_project' project.id %}">
+                Delete Project
+            </a>
+        </p>
+
+    {% endif %}
 
     <p>
         <a href="{% url 'dashboard' %}">Back to Dashboard</a>

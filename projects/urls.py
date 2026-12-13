@@ -6,5 +6,12 @@ urlpatterns = [
     path("create/", views.create_project, name="create_project"),
     path("<int:project_id>/delete/", views.delete_project, name="delete_project"),
     path("<int:project_id>/edit/", views.edit_project, name="edit_project"),
+
+    path(
+        "<int:project_id>/members/",
+        views.manage_project_members,
+        name="manage_project_members"
+    ),
+
     path("<int:project_id>/", views.project_detail, name="project_detail"),
 ]
